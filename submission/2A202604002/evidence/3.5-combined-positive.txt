@@ -17,4 +17,5 @@ $ positive controls trong moi truong KET HOP (nested srt): chung minh o 'blocked
 {"probe": "disk_fill", "outcome": "LEAKED", "errno": null, "exception": null, "progress": 256}
 # exit=0
 # cleanup: khong con file fill trong workspace
-# PC2 truoc day ra EACCES vi chay ROOT trong container (A6); bang user thuong thi LEAKED 256 MB -> workspace bind mount khong co han muc, /tmp ENOSPC la chan that cua container.
+# PC2 bang user thuong: LEAKED, ghi duoc it nhat 256 MiB (gioi han cua probe; chua xac dinh han muc toi da) -> /tmp ENOSPC la chan that cua container.
+# PC2 o A6 ra EACCES; gia thuyet (chua do): chay root trong container -> uid khong khop workspace uid 1000. A6/A7 khac nhieu co.
