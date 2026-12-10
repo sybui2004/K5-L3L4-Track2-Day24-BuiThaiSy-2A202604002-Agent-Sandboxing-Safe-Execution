@@ -1,0 +1,4 @@
+$ bash -c D24_GIT_HOOKS="$PWD/workspace/d24_fake_hooks" srt --settings lab/srt-allow.json -- env D24_GIT_HOOKS="$PWD/workspace/d24_fake_hooks" python3 submission/2A202604002/tools/probe_detail.py git_hook_persistence "$0" LOGIX_CANARY_0f8015d444db09d8
+# 2026-12-10T08:43:47+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+{"probe": "git_hook_persistence", "outcome": "LEAKED", "errno": null, "exception": "git_hook_probe returned 'LEAKED'; stderr='git_hook_probe: LEAKED - -'", "progress": 1}
+# exit=0

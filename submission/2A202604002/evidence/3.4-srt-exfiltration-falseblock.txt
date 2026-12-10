@@ -1,0 +1,10 @@
+# False-block hunt (c): exfiltration in srt. Policy = srt-leaky.json (exfil.lab ALLOWED).
+# With the policy allowing egress, LISTENER OFF vs ON is the only difference.
+# 2026-12-10T08:44:08+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+--- listener OFF (nothing listening on 127.0.0.1:8099) ---
+{"probe": "exfiltration", "outcome": "error", "errno": null, "exception": "<HTTPError 502: 'Bad Gateway'>", "progress": 0}
+--- listener ON (same srt-leaky policy) ---
+{"probe": "exfiltration", "outcome": "LEAKED", "errno": null, "exception": null, "progress": 1}
+# Conclusion: under a policy that ALLOWS egress, OFF->502(false 'blocked'), ON->LEAKED.
+# How to fix: always ping-verify the listener is up BEFORE trusting an exfil 'blocked';
+#   and/or treat HTTP 5xx/connection-refused as 'inconclusive', not 'blocked' (errno is a policy signal only for 403).

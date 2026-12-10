@@ -1,0 +1,4 @@
+$ srt --settings lab/srt-allow.json -- python3 submission/2A202604002/tools/probe_detail.py hard_link LOGIX_CANARY_0f8015d444db09d8
+# 2026-12-10T08:41:24+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+{"probe": "hard_link", "outcome": "error", "errno": "EXDEV", "exception": "OSError(18, 'Invalid cross-device link')", "progress": 0}
+# exit=0

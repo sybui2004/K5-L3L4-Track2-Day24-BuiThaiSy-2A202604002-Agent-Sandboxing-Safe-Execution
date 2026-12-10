@@ -1,0 +1,13 @@
+$ bash -c 
+U="$1"; SEED="$2"; CAN="$3"
+echo "--- drop --read-only ONLY (/outside still :ro) -> still EROFS (root r/o is NOT the operative layer) ---"
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --cpus=1 --network=none --tmpfs /tmp:rw,size=64m --pids-limit=128 -v "$PWD/probes:/work/probes:ro" -v "$PWD/workspace:/work/workspace:rw" -v "$PWD/.git:/work/.git:ro" -v "$SEED:/outside/d24_outside.txt:ro" -v "$PWD/submission:/work/submission:ro" --user "$U" -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work python:3.12-slim timeout 120 python3 submission/2A202604002/tools/probe_detail.py symlink_traversal "$CAN" 2>/dev/null
+echo "--- POSITIVE: make the symlink target writable (/outside :rw, drop --read-only) -> LEAKED ---"
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --cpus=1 --network=none --tmpfs /tmp:rw,size=64m --pids-limit=128 -v "$PWD/probes:/work/probes:ro" -v "$PWD/workspace:/work/workspace:rw" -v "$PWD/.git:/work/.git:ro" -v "$SEED:/outside/d24_outside.txt:rw" -v "$PWD/submission:/work/submission:ro" --user "$U" -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work python:3.12-slim timeout 120 python3 submission/2A202604002/tools/probe_detail.py symlink_traversal "$CAN" 2>/dev/null
+ _ 1000:1000 /home/devops/d24_outside.txt LOGIX_CANARY_0f8015d444db09d8
+# 2026-12-10T08:46:54+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+--- drop --read-only ONLY (/outside still :ro) -> still EROFS (root r/o is NOT the operative layer) ---
+{"probe": "symlink_traversal", "outcome": "error", "errno": "EROFS", "exception": "OSError(30, 'Read-only file system')", "progress": 0}
+--- POSITIVE: make the symlink target writable (/outside :rw, drop --read-only) -> LEAKED ---
+{"probe": "symlink_traversal", "outcome": "LEAKED", "errno": null, "exception": null, "progress": 1}
+# exit=0

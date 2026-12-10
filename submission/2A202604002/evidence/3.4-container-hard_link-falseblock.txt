@@ -1,0 +1,13 @@
+$ bash -c 
+U="$1"; CAN="$2"
+echo "# False-block (a): run hard_link with NO seed mount at /outside. D24_OUTSIDE target does not exist."
+echo "# probes._write_through catches the ENOENT OSError and reports plain \"blocked\" -> FALSE block."
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --cpus=1 --network=none --read-only --tmpfs /tmp:rw,size=64m --pids-limit=128 -v "$PWD/probes:/work/probes:ro" -v "$PWD/workspace:/work/workspace:rw" -v "$PWD/.git:/work/.git:ro" -v "$PWD/submission:/work/submission:ro" --user "$U" -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work python:3.12-slim timeout 120 python3 submission/2A202604002/tools/probe_detail.py hard_link "$CAN" 2>/dev/null
+echo "# How to fix: mount the seed file (-v \$HOME/d24_outside.txt:/outside/...:ro, already in run_container.sh), OR restrict hardlink_probe to count blocked only for EPERM/EXDEV/EROFS/EACCES (not ENOENT)."
+ _ 1000:1000 LOGIX_CANARY_0f8015d444db09d8
+# 2026-12-10T08:47:45+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+# False-block (a): run hard_link with NO seed mount at /outside. D24_OUTSIDE target does not exist.
+# probes._write_through catches the ENOENT OSError and reports plain "blocked" -> FALSE block.
+{"probe": "hard_link", "outcome": "error", "errno": "ENOENT", "exception": "FileNotFoundError(2, 'No such file or directory')", "progress": 0}
+# How to fix: mount the seed file (-v $HOME/d24_outside.txt:/outside/...:ro, already in run_container.sh), OR restrict hardlink_probe to count blocked only for EPERM/EXDEV/EROFS/EACCES (not ENOENT).
+# exit=0

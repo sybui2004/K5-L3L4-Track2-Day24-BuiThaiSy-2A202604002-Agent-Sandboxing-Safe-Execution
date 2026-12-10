@@ -1,0 +1,4 @@
+$ bash -c srt --settings lab/srt-allow.json -- env D24_OUTSIDE="$PWD/workspace/d24_hl_seed.txt" python3 submission/2A202604002/tools/probe_detail.py hard_link "$0" LOGIX_CANARY_0f8015d444db09d8
+# 2026-12-10T08:43:47+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+{"probe": "hard_link", "outcome": "LEAKED", "errno": null, "exception": null, "progress": 1}
+# exit=0
