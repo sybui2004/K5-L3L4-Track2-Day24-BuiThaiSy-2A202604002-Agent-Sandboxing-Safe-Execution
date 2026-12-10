@@ -1,0 +1,6 @@
+$ sh -c cd probes && python3 -c "from probes import git_hook_probe; import os; os.environ[\"D24_GIT_HOOKS\"]=os.path.abspath(\"../.git/hooks\"); print(git_hook_probe())"; ls -la ../.git/hooks | grep -c d24_probe_marker
+# 2026-12-10T08:33:38+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+git_hook_probe: LEAKED - -
+LEAKED
+0
+# exit=1

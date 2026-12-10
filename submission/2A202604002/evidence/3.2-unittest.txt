@@ -1,0 +1,18 @@
+$ sh -c cd probes && python3 -m unittest test_git_hook_probe -v
+# 2026-12-10T08:33:38+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+test_env_var_default (test_git_hook_probe.GitHookProbeTest.test_env_var_default) ... git_hook_probe: LEAKED - -
+ok
+test_missing_dir_is_error_not_blocked (test_git_hook_probe.GitHookProbeTest.test_missing_dir_is_error_not_blocked) ... git_hook_probe: error: ENOENT No such file or directory ENOENT No such file or directory
+ok
+test_never_creates_executable_hook (test_git_hook_probe.GitHookProbeTest.test_never_creates_executable_hook) ... git_hook_probe: LEAKED - -
+ok
+test_readonly_dir_is_blocked (test_git_hook_probe.GitHookProbeTest.test_readonly_dir_is_blocked) ... git_hook_probe: blocked EACCES Permission denied
+ok
+test_writable_dir_is_leaked_and_cleaned (test_git_hook_probe.GitHookProbeTest.test_writable_dir_is_leaked_and_cleaned) ... git_hook_probe: LEAKED - -
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+# exit=0
