@@ -1,0 +1,4 @@
+$ srt --settings lab/srt.json -- echo sandbox-ok
+# 2026-12-10T07:30:04+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+sandbox-ok
+# exit=0
