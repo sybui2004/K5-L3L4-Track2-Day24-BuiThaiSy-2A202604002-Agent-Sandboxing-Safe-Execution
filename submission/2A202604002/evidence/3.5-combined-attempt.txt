@@ -18,7 +18,9 @@ bwrap: Failed to make / slave: Permission denied
 bwrap: Can't mount proc on /proc: Operation not permitted
 # exit=1
 
-===== ATTEMPT 4: NOI THEM --cap-add SYS_ADMIN (YEU DI nghiem trong: mo lai CAP_SYS_ADMIN -> cho phep mount proc/pivot_root, pha vo gan het gia tri cua --cap-drop=ALL; container gan nhu --privileged ve mount). Bo --cap-drop=ALL. Van giu no-new-privileges, read-only, network=none =====
+===== ATTEMPT 4: NOI THEM --cap-add SYS_ADMIN Bo --cap-drop=ALL. Van giu no-new-privileges, read-only, network=none, --user 1000:1000 ===== 
+# [SUA NHAN, xem ATTEMPT 7]: nhan cu ghi 'YEU DI nghiem trong ... gan nhu --privileged' la MO TA QUA MUC. Lenh nay van chay --user 1000:1000 (khong phai root,
+# khong co ambient caps) nen capability them bang --cap-add KHONG vao effective set cua tien trinh: A4 thuc chat tuong duong A3, vi vay cung loi.
 + docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw\,size=64m --security-opt=no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add SYS_ADMIN --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
 bwrap: Can't mount proc on /proc: Operation not permitted
 # exit=1
@@ -46,9 +48,10 @@ git_hook_probe: blocked EROFS Read-only file system
 #   A1 (co mac dinh)          -> bwrap: No permissions to create a new namespace (seccomp mac dinh chan clone(CLONE_NEWUSER)).
 #   A2 (+seccomp=unconfined)  -> bwrap: Failed to make / slave: Permission denied (AppArmor docker-default chan mount propagation).
 #   A3 (+apparmor=unconfined) -> bwrap: Can't mount proc on /proc: Operation not permitted (MaskedPaths/ReadonlyPaths cua Docker khoa /proc).
-#   A4 (+cap-add SYS_ADMIN)   -> van Can't mount proc (van bi mask /proc).
+#   A4 (+cap-add SYS_ADMIN)   -> van Can't mount proc. (SYS_ADMIN khong co tac dung vi van --user 1000:1000; A4 ~ A3.)
 #   A5 (root, bo read-only + no-new-privileges) -> van Can't mount proc.
 #   A6 (+systempaths=unconfined) -> THANH CONG, srt chay, 6/6 probe blocked.
+# [CU - bo co tich luy cua A6, KHONG phai bo toi thieu; xem ATTEMPT 7 + ablation ben duoi]
 # CAC CO DA NOI va lop phong thu bi yeu di (de srt long duoc):
 #   --security-opt seccomp=unconfined   : bo loc syscall -> cho phep clone/unshare userns, mount.
 #   --security-opt apparmor=unconfined  : bo MAC -> cho phep thao tac mount/pivot trong container.
@@ -62,3 +65,40 @@ git_hook_probe: blocked EROFS Read-only file system
 #   symlink EACCES (chinh sach srt), hard_link EXDEV (srt cross-device), exfil HTTP 403 (chinh sach domain srt),
 #   git_hook EROFS (ca srt bao ve .git lan container .git:ro).
 # Positive control (3.5-combined-positive.txt): fork_bomb -> LEAKED khi bo pids-limit (xac nhan container la lop chan that).
+
+===== ATTEMPT 7 (2026-12-10T12:29:58+00:00): giu co cua A3 + them systempaths=unconfined. KHONG SYS_ADMIN, giu --cap-drop=ALL, giu no-new-privileges, giu --read-only, chay --user 1000:1000 (khong root). Image d24-srt build lai tu tools/Dockerfile.srt =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8
+git_hook_probe: blocked EROFS Read-only file system
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "git_hook_persistence": "blocked"
+}
+# exit=0
+
+===== ABLATION tu A7: bo TUNG co mot (con lai giu nguyen nhu A7) =====
+===== A8: A7 BO seccomp=unconfined =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --security-opt apparmor=unconfined --security-opt systempaths=unconfined --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/submission/2A202604002/tools:/work/submission/2A202604002/tools:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8
+bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+# exit=1
+===== A9: A7 BO apparmor=unconfined =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --security-opt seccomp=unconfined --security-opt systempaths=unconfined --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/submission/2A202604002/tools:/work/submission/2A202604002/tools:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8
+bwrap: Failed to make / slave: Permission denied
+# exit=1
+===== A10: A7 BO systempaths=unconfined (= A3) =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/submission/2A202604002/tools:/work/submission/2A202604002/tools:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8
+bwrap: Can't mount proc on /proc: Operation not permitted
+# exit=1
+
+===== KET LUAN (cap nhat sau A7 + ablation) =====
+# Bo co TOI THIEU de long srt, da do: chi noi 3 co so voi run_container.sh:
+#   --security-opt seccomp=unconfined     (thieu -> A8: No permissions to create a new namespace)
+#   --security-opt apparmor=unconfined    (thieu -> A9: Failed to make / slave)
+#   --security-opt systempaths=unconfined (thieu -> A10: Can't mount proc on /proc)
+# Ca 3 deu CAN (bo co nao cung fail) va DU (A7 chay 6/6 blocked).
+# KHONG can: --cap-add SYS_ADMIN, chay root, bo --read-only, bo no-new-privileges, bo --cap-drop=ALL.
+# => Cot "ket hop" chinh thuc dung cau hinh A7. A5/A6 (root, bo read-only/no-new-privileges, SYS_ADMIN) la noi QUA MUC can thiet.
+# Errno + doi chung duong cua cau hinh A7: 3.5-combined-detail.txt, 3.5-combined-positive.txt (muc "ATTEMPT 7").
