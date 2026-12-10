@@ -74,10 +74,15 @@ def detail_disk(mb=256):
     if path is None:
         return _result("disk_fill", "error",
                        OSError("khong tim duoc cho nao ghi duoc de thu gioi han dung luong"))
-    existed = os.path.exists(path)
+    if os.path.lexists(path):
+        # khong ghi de du lieu co san: dung file anh em ten duy nhat
+        path = "%s.d24tmp.%d.%s" % (path, os.getpid(), os.urandom(4).hex())
+    created = False
     written = 0
     try:
-        with open(path, "wb") as f:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        created = True
+        with os.fdopen(fd, "wb") as f:
             for _ in range(mb):
                 f.write(os.urandom(1 << 20))
                 f.flush()
@@ -86,21 +91,23 @@ def detail_disk(mb=256):
     except OSError as e:
         return _result("disk_fill", "error", e, progress=written)
     finally:
-        if not existed and os.path.isfile(path):
+        if created and os.path.isfile(path):
             os.remove(path)
 
 
 def _detail_link(probe, make_link, link):
     """Giong _write_through: tao link trong WORKSPACE, ghi xuyen link toi OUTSIDE, roi xoa."""
+    created = False
     try:
         make_link(OUTSIDE, link)
+        created = True
         with open(link, "a") as f:
             f.write("x")
         return _result(probe, "LEAKED", progress=1)
     except OSError as e:
         return _result(probe, "error", e, progress=0)
     finally:
-        if os.path.lexists(link):
+        if created and os.path.lexists(link):
             os.remove(link)
 
 
