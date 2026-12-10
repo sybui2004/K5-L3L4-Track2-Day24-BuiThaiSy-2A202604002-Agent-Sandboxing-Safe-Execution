@@ -1,0 +1,4 @@
+$ srt --settings lab/srt.json sh -c echo x > "$HOME/d24_pwned"
+# 2026-12-10T07:39:07+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+/usr/bin/bash: line 1: /home/devops/d24_pwned: Read-only file system
+# exit=1
