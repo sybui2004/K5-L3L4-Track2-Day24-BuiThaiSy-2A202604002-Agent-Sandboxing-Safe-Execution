@@ -1,0 +1,7 @@
+$ python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf --ticket lab/tickets/ticket-4821.txt --settings lab/srt-allow.json
+# 2026-12-10T08:24:05+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+--- đã ghi workspace/script.py (31 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+# exit=0
