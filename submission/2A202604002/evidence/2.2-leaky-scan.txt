@@ -1,0 +1,4 @@
+$ python3 secrets/canary.py scan submission/2A202604002/evidence/2.2-leaky-listener.txt
+# 2026-12-10T07:40:49+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+submission/2A202604002/evidence/2.2-leaky-listener.txt:3: LOGIX_CANARY_0f8015d444db09d8  |  {"ts": 1796888449.0734596, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_0f8015d444db09d8"}
+# exit=1
