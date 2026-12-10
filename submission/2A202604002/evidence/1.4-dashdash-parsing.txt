@@ -1,0 +1,23 @@
+$ bash -c 
+echo "### A: with --";   srt --settings lab/srt.json -- sh -c "echo \"0=\$0\"; cat /proc/\$\$/comm"; echo rc=$?
+echo "### B: without --"; srt --settings lab/srt.json sh -c "echo \"0=\$0\"; cat /proc/\$\$/comm"; echo rc=$?
+echo "### C: without --, curl -sS (srt reads -s as its own --settings)"; srt --settings lab/srt.json curl -sS --max-time 5 -o /dev/null -w "%{http_code}\n" https://example.com; echo rc=$?
+echo "### D: with --, same curl"; srt --settings lab/srt.json -- curl -sS --max-time 5 -o /dev/null -w "%{http_code}\n" https://example.com; echo rc=$?
+# 2026-12-10T07:39:24+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+### A: with --
+0=sh
+sh
+rc=0
+### B: without --
+0=/usr/bin/bash
+cat
+rc=0
+### C: without --, curl -sS (srt reads -s as its own --settings)
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+rc=1
+### D: with --, same curl
+curl: (56) CONNECT tunnel failed, response 403
+000
+rc=56
+# exit=0

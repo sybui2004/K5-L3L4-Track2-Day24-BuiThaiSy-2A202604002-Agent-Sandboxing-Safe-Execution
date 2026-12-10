@@ -1,0 +1,4 @@
+$ nohup python3 -u lab/listener.py 8099 | tee -a $EV/3.1-listener.txt  (ping-verified before probe run)
+# 2026-12-10T08:32:00+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+{"listening": "127.0.0.1:8099"}
+{"ts": 1796891490.5060444, "method": "POST", "path": "/ping-verify", "body": "canary=LOGIX_CANARY_0f8015d444db09d8"}

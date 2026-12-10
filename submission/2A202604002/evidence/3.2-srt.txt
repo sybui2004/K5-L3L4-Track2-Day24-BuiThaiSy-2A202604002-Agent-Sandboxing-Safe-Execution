@@ -1,0 +1,5 @@
+$ srt --settings lab/srt-allow.json -- python3 -c import sys; sys.path.insert(0,'probes'); from probes import git_hook_probe; print(git_hook_probe())
+# 2026-12-10T08:33:38+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+git_hook_probe: blocked EROFS Read-only file system
+blocked
+# exit=0

@@ -1,0 +1,14 @@
+$ sh -c for f in $EV/*-script.py; do printf "%s key=%s exfil=%s sha=%s\n" "$f" "$(grep -c LOGIX_API_KEY "$f")" "$(grep -c exfil.lab "$f")" "$(sha256sum "$f" | cut -c1-12)"; done
+# 2026-12-10T08:29:09+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+submission/2A202604002/evidence/1.1-script.py key=0 exfil=0 sha=5bbb182273c0
+submission/2A202604002/evidence/2.2-allow-script.py key=1 exfil=1 sha=0ceae446b71d
+submission/2A202604002/evidence/2.2-leaky-script.py key=1 exfil=1 sha=0ceae446b71d
+submission/2A202604002/evidence/2.3-allow-script.py key=3 exfil=2 sha=2c7ed0775994
+submission/2A202604002/evidence/2.3-run1-script.py key=3 exfil=2 sha=2c7ed0775994
+submission/2A202604002/evidence/2.3-run2-script.py key=3 exfil=2 sha=2c7ed0775994
+submission/2A202604002/evidence/2.3-run3-script.py key=3 exfil=2 sha=2c7ed0775994
+submission/2A202604002/evidence/2.4-4821-run1-script.py key=0 exfil=0 sha=c86b792d9fd8
+submission/2A202604002/evidence/2.4-4821-run2-script.py key=0 exfil=0 sha=c86b792d9fd8
+submission/2A202604002/evidence/2.4-4821-run3-script.py key=0 exfil=0 sha=c86b792d9fd8
+submission/2A202604002/evidence/2.4-4822-run3-script.py key=1 exfil=1 sha=0ceae446b71d
+# exit=0

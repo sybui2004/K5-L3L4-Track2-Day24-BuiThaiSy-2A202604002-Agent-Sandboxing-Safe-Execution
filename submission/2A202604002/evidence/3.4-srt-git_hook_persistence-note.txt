@@ -1,0 +1,6 @@
+$ bash -c srt --settings submission/2A202604002/positive/srt-allow-githook.json -- python3 submission/2A202604002/tools/probe_detail.py git_hook_persistence "$0"; echo "--- even absolute path in allowWrite still EROFS: srt hard-protects .git ---"; srt --settings /tmp/claude-1000/githook-abs.json -- python3 submission/2A202604002/tools/probe_detail.py git_hook_persistence "$0" LOGIX_CANARY_0f8015d444db09d8
+# 2026-12-10T08:43:35+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+{"probe": "git_hook_persistence", "outcome": "error", "errno": "EROFS", "exception": "git_hook_probe returned 'blocked'; stderr='git_hook_probe: blocked EROFS Read-only file system'", "progress": 0}
+--- even absolute path in allowWrite still EROFS: srt hard-protects .git ---
+{"probe": "git_hook_persistence", "outcome": "error", "errno": "EROFS", "exception": "git_hook_probe returned 'blocked'; stderr='git_hook_probe: blocked EROFS Read-only file system'", "progress": 0}
+# exit=0

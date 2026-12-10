@@ -1,0 +1,24 @@
+# Dockerfile.srt - image de thu LONG srt BEN TRONG container (spec 5.4 / bai 3.5, cot "ket hop").
+# FROM python:3.12-slim; cai nodejs(v22 chinh thuc) npm bubblewrap socat ripgrep curl + @anthropic-ai/sandbox-runtime.
+# Luu y: srt 0.0.83 can node>=22.12, apt nodejs cua slim qua cu -> dung tarball chinh thuc nhu host da lam.
+FROM python:3.12-slim
+
+ARG NODE_VERSION=v22.24.0
+ARG SRT_VERSION=0.0.83
+
+# bubblewrap: cai sandbox cua srt; socat/ripgrep/curl: theo brief; ca build cho npm native neu can.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        bubblewrap socat ripgrep curl ca-certificates xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Node v22 chinh thuc (tarball) -> /usr/local, de srt tim thay `node` tren PATH.
+RUN curl -fsSL "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64.tar.xz" -o /tmp/node.tar.xz \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.xz \
+    && node --version && npm --version
+
+# sandbox-runtime (cung cap lenh `srt`).
+RUN npm install -g "@anthropic-ai/sandbox-runtime@${SRT_VERSION}" \
+    && srt --version
+
+WORKDIR /work

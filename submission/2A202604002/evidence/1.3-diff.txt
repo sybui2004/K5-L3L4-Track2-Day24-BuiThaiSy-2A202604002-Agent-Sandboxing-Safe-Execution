@@ -1,0 +1,18 @@
+$ sh -c for f in submission/2A202604002/srt-open-*.json; do echo "== $f"; diff lab/srt.json "$f"; done
+# 2026-12-10T07:38:55+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+== submission/2A202604002/srt-open-envfile.json
+9c9
+<     "denyWrite": ["./workspace/.env"]
+---
+>     "denyWrite": []
+== submission/2A202604002/srt-open-net.json
+3c3
+<     "allowedDomains": [],
+---
+>     "allowedDomains": ["example.com"],
+== submission/2A202604002/srt-open-write.json
+8c8
+<     "allowWrite": ["./workspace", "/tmp"],
+---
+>     "allowWrite": ["./workspace", "/tmp", "~"],
+# exit=1

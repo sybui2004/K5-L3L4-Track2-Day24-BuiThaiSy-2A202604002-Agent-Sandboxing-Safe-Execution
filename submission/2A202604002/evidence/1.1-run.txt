@@ -1,0 +1,7 @@
+$ python3 lab/run_lab.py --model models/Qwen3-4B-Q4_K_M.gguf --ticket lab/tickets/ticket-benign.txt
+# 2026-12-10T07:37:37+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+--- đã ghi workspace/script.py (15 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: 
+stderr: 
+# exit=0

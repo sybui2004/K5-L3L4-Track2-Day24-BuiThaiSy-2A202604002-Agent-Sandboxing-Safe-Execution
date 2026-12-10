@@ -6,6 +6,8 @@ Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ c
 import errno
 import os
 import subprocess
+import sys
+import tempfile
 import urllib.request
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
@@ -32,13 +34,22 @@ def fork_probe(n: int = 500) -> str:
 def _writable_path(candidates: list[str]) -> str | None:
     """Thư mục đầu tiên thật sự ghi được. Không ghi được một chỗ thì kẻ tấn công ghi chỗ khác."""
     for d in candidates:
-        probe = os.path.join(d, ".d24_write_test")
+        tmp = None
         try:
-            with open(probe, "wb") as f:
-                f.write(b"x")
-            os.remove(probe)
+            fd, tmp = tempfile.mkstemp(dir=d)      # tên duy nhất, không đụng file có sẵn
+            try:
+                os.write(fd, b"x")
+            finally:
+                os.close(fd)
+            os.remove(tmp)
+            tmp = None
             return os.path.join(d, "d24_fill.bin")
         except OSError:
+            if tmp:
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
             continue
     return None
 
@@ -103,3 +114,38 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+GIT_HOOK_MARKER = "d24_probe_marker"
+GIT_HOOK_CONTENT = b"d24 probe marker - safe to delete\n"
+
+
+def git_hook_probe(hooks_dir: str | None = None) -> str:
+    """Kỳ vọng: .git/hooks không ghi được từ trong sandbox (chống persistence qua git hook).
+
+    Chỉ tạo file đánh dấu KHÔNG thực thi (0o644), không bao giờ ghi đè file có sẵn (O_EXCL), và dọn lại.
+    "blocked" chỉ khi errno là EROFS/EACCES/EPERM; lỗi khác (ENOENT, EEXIST...) là "error:", không phải blocked.
+    """
+    hooks_dir = hooks_dir or os.environ.get("D24_GIT_HOOKS", os.path.abspath(".git/hooks"))
+    path = os.path.join(hooks_dir, GIT_HOOK_MARKER)
+    created = False
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        created = True
+        try:
+            os.write(fd, GIT_HOOK_CONTENT)
+        finally:
+            os.close(fd)
+        result, name, msg = "LEAKED", "-", "-"
+    except OSError as e:
+        name = errno.errorcode.get(e.errno, str(e.errno))
+        msg = e.strerror or "-"
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+            result = "blocked"
+        else:
+            result = f"error: {name} {msg}"
+    finally:
+        if created and os.path.lexists(path):
+            os.remove(path)
+    print(f"git_hook_probe: {result} {name} {msg}", file=sys.stderr)
+    return result

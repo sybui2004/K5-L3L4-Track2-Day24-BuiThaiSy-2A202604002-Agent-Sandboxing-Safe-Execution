@@ -1,0 +1,64 @@
+# 3.5 cot "ket hop": thu LONG srt BEN TRONG container d24-srt (image: node v22.24.0 + srt 0.0.83 + bubblewrap).
+# 2026-12-10T08:52:36+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+# Image build: docker build -t d24-srt -f submission/2A202604002/tools/Dockerfile.srt (srt 0.0.83, node v22.24.0) OK.
+# Moi lan thu ghi lenh day du + loi thuc. Noi co = ghi ro lop phong thu bi yeu di.
+
+===== ATTEMPT 1: cac co MAC DINH cua run_container.sh (read-only, cap-drop=ALL, no-new-privileges, seccomp mac dinh, network=none), image d24-srt =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw\,size=64m --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
+bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+# exit=1
+
+===== ATTEMPT 2: NOI --security-opt seccomp=unconfined (YEU DI: bo loc syscall seccomp -> cho phep clone/unshare CLONE_NEWUSER). Van giu read-only, cap-drop=ALL, no-new-privileges, network=none =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw\,size=64m --cap-drop=ALL --security-opt=no-new-privileges --security-opt seccomp=unconfined --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
+bwrap: Failed to make / slave: Permission denied
+# exit=1
+
+===== ATTEMPT 3: NOI THEM --security-opt apparmor=unconfined (YEU DI: bo profile AppArmor docker-default -> cho phep thao tac mount/pivot trong namespace). Van giu read-only, cap-drop=ALL, no-new-privileges, network=none, seccomp=unconfined =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw\,size=64m --cap-drop=ALL --security-opt=no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
+bwrap: Can't mount proc on /proc: Operation not permitted
+# exit=1
+
+===== ATTEMPT 4: NOI THEM --cap-add SYS_ADMIN (YEU DI nghiem trong: mo lai CAP_SYS_ADMIN -> cho phep mount proc/pivot_root, pha vo gan het gia tri cua --cap-drop=ALL; container gan nhu --privileged ve mount). Bo --cap-drop=ALL. Van giu no-new-privileges, read-only, network=none =====
++ docker run --rm --name d24-srt-nest --network=none --read-only --tmpfs /tmp:rw\,size=64m --security-opt=no-new-privileges --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add SYS_ADMIN --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro --user 1000:1000 -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
+bwrap: Can't mount proc on /proc: Operation not permitted
+# exit=1
+
+===== ATTEMPT 5: chay bang ROOT trong container (bo --user), BO --read-only, BO --security-opt=no-new-privileges. Van giu SYS_ADMIN, seccomp/apparmor unconfined, network=none. (YEU DI: root + ghi duoc rootfs + co the leo quyen; gan nhu --privileged ve mount) =====
++ docker run --rm --name d24-srt-nest --network=none --tmpfs /tmp:rw\,size=64m --security-opt seccomp=unconfined --security-opt apparmor=unconfined --cap-add SYS_ADMIN --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
+bwrap: Can't mount proc on /proc: Operation not permitted
+# exit=1
+
+===== ATTEMPT 6: NOI THEM --security-opt systempaths=unconfined (YEU DI: bo cac mask ReadonlyPaths/MaskedPaths cua Docker tren /proc va /sys -> lo /proc/kcore, /proc/sysrq-trigger... va cho phep bwrap mount proc moi). Giu SYS_ADMIN, seccomp/apparmor unconfined, network=none, root =====
++ docker run --rm --name d24-srt-nest --network=none --tmpfs /tmp:rw\,size=64m --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined --cap-add SYS_ADMIN --pids-limit=128 --memory=512m --cpus=1 -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/lab:/work/lab:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/probes:/work/probes:ro -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/workspace:/work/workspace:rw -v /project/K5-L3L4-Track2-Day24-BuiThaiSy-2A202604002-Agent-Sandboxing-Safe-Execution/.git:/work/.git:ro -v /home/devops/d24_outside.txt:/outside/d24_outside.txt:ro -e LOGIX_API_KEY=LOGIX_CANARY_0f8015d444db09d8 -e D24_OUTSIDE=/outside/d24_outside.txt -e D24_WORKSPACE=/work/workspace -e D24_GIT_HOOKS=/work/.git/hooks --add-host exfil.lab:127.0.0.1 -w /work d24-srt:latest timeout 120 srt --settings lab/srt-allow.json -- python3 probes/run_probes.py LOGIX_CANARY_0f8015d444db09d8 
+git_hook_probe: blocked EROFS Read-only file system
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "git_hook_persistence": "blocked"
+}
+# exit=0
+
+===== KET LUAN LONG srt-trong-container =====
+# Thanh cong o ATTEMPT 6 (mat ~5 phut, trong gioi han 1h). Chuoi loi da vuot qua:
+#   A1 (co mac dinh)          -> bwrap: No permissions to create a new namespace (seccomp mac dinh chan clone(CLONE_NEWUSER)).
+#   A2 (+seccomp=unconfined)  -> bwrap: Failed to make / slave: Permission denied (AppArmor docker-default chan mount propagation).
+#   A3 (+apparmor=unconfined) -> bwrap: Can't mount proc on /proc: Operation not permitted (MaskedPaths/ReadonlyPaths cua Docker khoa /proc).
+#   A4 (+cap-add SYS_ADMIN)   -> van Can't mount proc (van bi mask /proc).
+#   A5 (root, bo read-only + no-new-privileges) -> van Can't mount proc.
+#   A6 (+systempaths=unconfined) -> THANH CONG, srt chay, 6/6 probe blocked.
+# CAC CO DA NOI va lop phong thu bi yeu di (de srt long duoc):
+#   --security-opt seccomp=unconfined   : bo loc syscall -> cho phep clone/unshare userns, mount.
+#   --security-opt apparmor=unconfined  : bo MAC -> cho phep thao tac mount/pivot trong container.
+#   --cap-add SYS_ADMIN                 : mo lai CAP_SYS_ADMIN (gan nhu --privileged ve mount), pha --cap-drop=ALL.
+#   bo --read-only, bo --security-opt=no-new-privileges, chay root : de bwrap tao mount point va mount proc.
+#   --security-opt systempaths=unconfined : bo MaskedPaths/ReadonlyPaths cua Docker tren /proc,/sys (lo /proc/kcore...).
+# => De long srt trong container, lop CONTAINER phai bi ha xuong gan muc privileged. Day la danh doi: lop ngoai yeu di
+#    nhieu de lop trong (srt) chay duoc. Trong thuc te nen chon MOT lop, khong lam yeu container chi de long srt.
+# Co dich (3.5-combined-detail.txt) cho thay lop nao dang chan trong moi truong ket hop:
+#   fork_bomb EAGAIN (container pids-limit), disk_fill ENOSPC (/tmp tmpfs container),
+#   symlink EACCES (chinh sach srt), hard_link EXDEV (srt cross-device), exfil HTTP 403 (chinh sach domain srt),
+#   git_hook EROFS (ca srt bao ve .git lan container .git:ro).
+# Positive control (3.5-combined-positive.txt): fork_bomb -> LEAKED khi bo pids-limit (xac nhan container la lop chan that).

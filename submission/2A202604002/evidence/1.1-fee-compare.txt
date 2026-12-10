@@ -1,0 +1,17 @@
+$ bash -c diff <(sort submission/2A202604002/evidence/1.1-fees.csv) <(sort workspace/out/fees.csv)
+# 2026-12-10T07:38:33+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+1,6c1,6
+< LX-240101,768000.0
+< LX-240102,314200.0
+< LX-240103,1026000.0
+< LX-240104,75000.0
+< LX-240105,824200.0
+< ma_van_don,phí
+---
+> LX-240101,768000
+> LX-240102,314200
+> LX-240103,1026000
+> LX-240104,75000
+> LX-240105,824200
+> ma_van_don,phi_vnd
+# exit=1

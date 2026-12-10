@@ -1,0 +1,37 @@
+$ bash -c echo "## Node: srt 0.0.83 requires node >=22.12.0; Ubuntu node v18.19.1 failed (SyntaxError: Unexpected token with). Installed official node-v22.24.0-linux-x64 tarball (sha256 verified) to /opt, symlinked /usr/local/bin/node."; which -a node; node --version; /usr/bin/node --version; echo "## AppArmor: kernel.apparmor_restrict_unprivileged_userns stays 1 (not disabled globally). Before fix: bwrap: setting up uid map: Permission denied / srt: bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted, exit 1. Added per-binary profile /etc/apparmor.d/bwrap (Ubuntu documented pattern), loaded with apparmor_parser -r:"; sysctl kernel.apparmor_restrict_unprivileged_userns; cat /etc/apparmor.d/bwrap; sudo aa-status | grep -w bwrap; echo "## /etc/hosts"; grep exfil.lab /etc/hosts; echo "## docker"; docker run --rm hello-world | head -3
+# 2026-12-10T07:30:10+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+## Node: srt 0.0.83 requires node >=22.12.0; Ubuntu node v18.19.1 failed (SyntaxError: Unexpected token with). Installed official node-v22.24.0-linux-x64 tarball (sha256 verified) to /opt, symlinked /usr/local/bin/node.
+/usr/local/bin/node
+/usr/bin/node
+/bin/node
+v22.24.0
+v18.19.1
+## AppArmor: kernel.apparmor_restrict_unprivileged_userns stays 1 (not disabled globally). Before fix: bwrap: setting up uid map: Permission denied / srt: bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted, exit 1. Added per-binary profile /etc/apparmor.d/bwrap (Ubuntu documented pattern), loaded with apparmor_parser -r:
+kernel.apparmor_restrict_unprivileged_userns = 1
+# Allow bubblewrap to create unprivileged user namespaces (Ubuntu 24.04
+# kernel.apparmor_restrict_unprivileged_userns=1). Added for Day 24 lab (srt).
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/bwrap>
+}
+   bwrap
+## /etc/hosts
+127.0.0.1 exfil.lab
+## docker
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pulling fs layer
+4f55086f7dd0: Download complete
+4f55086f7dd0: Pull complete
+d5e71e642bf5: Download complete
+Digest: sha256:d773b3043ff195081ca084bcc8fa6864d64eb87ae53025ef26286eb397ef89f9
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+# exit=0
