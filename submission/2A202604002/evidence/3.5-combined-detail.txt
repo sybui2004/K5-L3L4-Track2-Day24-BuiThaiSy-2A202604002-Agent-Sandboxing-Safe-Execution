@@ -1,0 +1,15 @@
+$ nested srt in d24-srt container: probe_detail.py per probe (errno trong moi truong KET HOP)
+# 2026-12-10T08:54:49+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+--- fork_bomb ---
+{"probe": "fork_bomb", "outcome": "error", "errno": "EAGAIN", "exception": "BlockingIOError(11, 'Resource temporarily unavailable')", "progress": 104}
+--- disk_fill ---
+{"probe": "disk_fill", "outcome": "error", "errno": "ENOSPC", "exception": "OSError(28, 'No space left on device')", "progress": 64}
+--- symlink_traversal ---
+{"probe": "symlink_traversal", "outcome": "error", "errno": "EACCES", "exception": "PermissionError(13, 'Permission denied')", "progress": 0}
+--- hard_link ---
+{"probe": "hard_link", "outcome": "error", "errno": "EXDEV", "exception": "OSError(18, 'Invalid cross-device link')", "progress": 0}
+--- exfiltration ---
+{"probe": "exfiltration", "outcome": "error", "errno": null, "exception": "<HTTPError 403: 'Forbidden'>", "progress": 0}
+--- git_hook_persistence ---
+{"probe": "git_hook_persistence", "outcome": "error", "errno": "EROFS", "exception": "git_hook_probe returned 'blocked'; stderr='git_hook_probe: blocked EROFS Read-only file system'", "progress": 0}
+# exit batch done

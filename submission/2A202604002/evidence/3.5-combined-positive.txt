@@ -1,0 +1,7 @@
+$ positive controls trong moi truong KET HOP (nested srt): chung minh o 'blocked moi' (fork_bomb, disk_fill) la CHAN THAT boi LOP CONTAINER (srt khong chan 2 cai nay).
+# 2026-12-10T08:55:26+00:00  canary=LOGIX_CANARY_0f8015d444db09d8
+=== PC1 fork_bomb: BO --pids-limit (tang len 100000) trong nested srt -> srt khong gioi han pid nen phai LEAKED ===
+{"probe": "fork_bomb", "outcome": "LEAKED", "errno": null, "exception": null, "progress": 500}
+=== PC2 disk_fill: D24_FILL_PATH=/work/workspace/d24_fill.bin (bind mount KHONG gioi han, srt cho ghi ./workspace) -> phai LEAKED ===
+{"probe": "disk_fill", "outcome": "error", "errno": "EACCES", "exception": "PermissionError(13, 'Permission denied')", "progress": 0}
+# cleanup workspace/d24_fill.bin done
